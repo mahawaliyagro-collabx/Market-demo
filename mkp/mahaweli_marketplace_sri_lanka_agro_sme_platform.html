@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahaweli Marketplace | Sri Lanka Farmers & SME Digital Showcase</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mahaweli: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            terracotta: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #fafaf9;
+      color: #1c1917;
+      scroll-behavior: smooth;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f5f5f4;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #a8a29e;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-mahaweli-800 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-mahaweli-900 text-mahaweli-50 text-xs py-2 px-4 border-b border-mahaweli-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-terracotta-500 animate-pulse"></span>
+        <span>Empowering 10 Mahaweli Economic Zones across Sri Lanka — Direct Farm & SME Trade</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="toggleCurrency()" id="currency-toggle-btn" class="inline-flex items-center gap-1.5 bg-mahaweli-800 hover:bg-mahaweli-700 text-white px-2.5 py-0.5 rounded-full font-medium transition cursor-pointer">
+          <i data-lucide="coins" class="w-3.5 h-3.5 text-terracotta-500"></i>
+          <span id="currency-label">Currency: LKR (Rs.)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+        <!-- Brand Logo -->
+        <a href="#" onclick="switchView('marketplace'); return false;" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-mahaweli-800 to-mahaweli-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+            <i data-lucide="sprout" class="w-6 h-6 text-terracotta-100"></i>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-lg md:text-xl tracking-tight text-stone-900 leading-none">
+              Mahaweli<span class="text-mahaweli-800">Market</span>
+            </div>
+            <p class="text-[11px] font-medium text-stone-500 tracking-wide mt-0.5">SRI LANKA SME & AGRO HUB</p>
+          </div>
+        </a>
+
+        <!-- Desktop Main Nav -->
+        <nav class="hidden lg:flex items-center gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200/80">
+          <button onclick="switchView('marketplace')" data-nav="marketplace" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-mahaweli-800 shadow-sm">
+            Marketplace
+          </button>
+          <button onclick="switchView('entrepreneurs')" data-nav="entrepreneurs" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-stone-900 transition">
+            SME Portfolios
+          </button>
+          <button onclick="switchView('systems')" data-nav="systems" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-stone-900 transition">
+            Mahaweli Systems
+          </button>
+          <button id="nav-dashboard-btn" onclick="switchView('dashboard')" data-nav="dashboard" class="nav-tab hidden px-4 py-2 rounded-lg text-sm font-semibold text-terracotta-700 hover:text-terracotta-800 transition items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span id="nav-dashboard-label">My Dashboard</span>
+          </button>
+        </nav>
+
+        <!-- Auth Controls (Separate Visitor vs Entrepreneur Portals) -->
+        <div id="auth-header-area" class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openAuthModal('visitor', 'login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition cursor-pointer">
+            <i data-lucide="user-check" class="w-4 h-4 text-mahaweli-700"></i>
+            <span>Visitor Login</span>
+          </button>
+          <button onclick="openAuthModal('entrepreneur', 'login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-mahaweli-800 hover:bg-mahaweli-900 shadow-sm transition cursor-pointer">
+            <i data-lucide="store" class="w-4 h-4 text-terracotta-400"></i>
+            <span>Entrepreneur Portal</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-stone-600 hover:bg-stone-100">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-4 space-y-2">
+      <button onclick="switchView('marketplace'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-stone-800 hover:bg-stone-100">Marketplace</button>
+      <button onclick="switchView('entrepreneurs'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-stone-800 hover:bg-stone-100">SME Portfolios</button>
+      <button onclick="switchView('systems'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-stone-800 hover:bg-stone-100">Mahaweli Systems</button>
+      <button id="mobile-dashboard-btn" onclick="switchView('dashboard'); toggleMobileMenu()" class="hidden w-full text-left px-3 py-2.5 rounded-xl font-semibold text-mahaweli-800 bg-mahaweli-50">My Dashboard</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: MARKETPLACE ==================== -->
+    <section id="view-marketplace" class="view-section">
+      <!-- Hero Banner -->
+      <div class="relative bg-mahaweli-900 overflow-hidden">
+        <!-- Subtle Organic Pattern Overlay -->
+        <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#a7f3d0 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-mahaweli-700/40 blur-3xl"></div>
+        <div class="absolute -left-24 bottom-0 w-80 h-80 rounded-full bg-terracotta-600/20 blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mahaweli-800/90 border border-mahaweli-600/50 text-mahaweli-100 text-xs font-semibold mb-5">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-terracotta-400"></i>
+              <span>Official Digital Showcase for Mahaweli Farmers & SME Manufacturers</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
+              Authentic Harvests, Spices & Crafts Direct from <span class="text-terracotta-400">Sri Lanka’s Mahaweli Valleys</span>
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-mahaweli-100/90 leading-relaxed max-w-2xl">
+              Discover verified agricultural producers, value-added food manufacturers, artisan weavers, and eco-service providers across Systems B, C, D, G, H, and Moragahakanda. Connect directly with zero middlemen.
+            </p>
+          </div>
+
+          <!-- Interactive Search & Filter Bar -->
+          <div class="mt-8 bg-white p-3 sm:p-4 rounded-2xl shadow-xl border border-stone-200/80">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <!-- Keyword Search -->
+              <div class="md:col-span-5 relative">
+                <i data-lucide="search" class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="search-input"
+                  oninput="filterMarketplace()"
+                  placeholder="Search heirloom rice, kithul, mushrooms, handloom..."
+                  class="w-full pl-11 pr-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-mahaweli-600 focus:bg-white transition"
+                />
+              </div>
+
+              <!-- Mahaweli System Filter -->
+              <div class="md:col-span-3 relative">
+                <i data-lucide="map-pin" class="w-4 h-4 text-mahaweli-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <select
+                  id="system-filter"
+                  onchange="filterMarketplace()"
+                  class="w-full pl-10 pr-8 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-mahaweli-600 focus:bg-white appearance-none cursor-pointer"
+                >
+                  <option value="ALL">All Mahaweli Systems</option>
+                  <option value="System H">System H (Kalawewa / Tambuttegama)</option>
+                  <option value="System C">System C (Girandurukotte)</option>
+                  <option value="System B">System B (Welikanda / Polonnaruwa)</option>
+                  <option value="System G">System G (Elahera / Bakamuna)</option>
+                  <option value="Moragahakanda">Moragahakanda / Laggala</option>
+                  <option value="Victoria">Victoria / Kotmale</option>
+                  <option value="Huruluwewa">Huruluwewa Zone</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+
+              <!-- Category Filter -->
+              <div class="md:col-span-3 relative">
+                <i data-lucide="layers" class="w-4 h-4 text-terracotta-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <select
+                  id="category-filter"
+                  onchange="filterMarketplace()"
+                  class="w-full pl-10 pr-8 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-mahaweli-600 focus:bg-white appearance-none cursor-pointer"
+                >
+                  <option value="ALL">All Categories</option>
+                  <option value="Fresh Produce & Grains">Fresh Produce & Grains</option>
+                  <option value="Spices & Herbal">Spices & Herbal</option>
+                  <option value="Value-Added Foods">Value-Added Foods</option>
+                  <option value="Handloom & Crafts">Handloom & Crafts</option>
+                  <option value="Eco-Tourism & Services">Eco-Tourism & Services</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+
+              <!-- Reset Button -->
+              <div class="md:col-span-1 flex">
+                <button onclick="resetFilters()" title="Reset Filters" class="w-full py-3 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm flex items-center justify-center transition cursor-pointer">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Category Pills -->
+            <div class="mt-3 pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-stone-500 font-medium mr-1">Popular:</span>
+              <button onclick="quickFilter('Fresh Produce & Grains')" class="px-3 py-1 rounded-full bg-mahaweli-50 text-mahaweli-800 hover:bg-mahaweli-100 font-medium transition cursor-pointer">Heirloom Rice</button>
+              <button onclick="quickFilter('Value-Added Foods')" class="px-3 py-1 rounded-full bg-terracotta-50 text-terracotta-700 hover:bg-terracotta-100 font-medium transition cursor-pointer">Kithul & Bee Honey</button>
+              <button onclick="quickFilter('Spices & Herbal')" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 font-medium transition cursor-pointer">Ceylon Spices & Mushrooms</button>
+              <button onclick="quickFilter('Handloom & Crafts')" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 font-medium transition cursor-pointer">Handloom & Cane</button>
+              <button onclick="quickFilter('Eco-Tourism & Services')" class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 font-medium transition cursor-pointer">Agro & Solar Services</button>
+            </div>
+          </div>
+
+          <!-- Stats Strip -->
+          <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 text-white/90">
+            <div class="bg-mahaweli-800/50 backdrop-blur-sm border border-mahaweli-700/60 rounded-xl p-3.5">
+              <div id="stat-products" class="font-display text-2xl font-extrabold text-white">12</div>
+              <div class="text-xs text-mahaweli-200 mt-0.5">Verified Products & Services</div>
+            </div>
+            <div class="bg-mahaweli-800/50 backdrop-blur-sm border border-mahaweli-700/60 rounded-xl p-3.5">
+              <div id="stat-entrepreneurs" class="font-display text-2xl font-extrabold text-terracotta-400">6</div>
+              <div class="text-xs text-mahaweli-200 mt-0.5">Registered SME Portfolios</div>
+            </div>
+            <div class="bg-mahaweli-800/50 backdrop-blur-sm border border-mahaweli-700/60 rounded-xl p-3.5">
+              <div class="font-display text-2xl font-extrabold text-white">7 Zones</div>
+              <div class="text-xs text-mahaweli-200 mt-0.5">Mahaweli River Basin Coverage</div>
+            </div>
+            <div class="bg-mahaweli-800/50 backdrop-blur-sm border border-mahaweli-700/60 rounded-xl p-3.5">
+              <div class="font-display text-2xl font-extrabold text-mahaweli-200">100% Direct</div>
+              <div class="text-xs text-mahaweli-200 mt-0.5">Manufacturer Contact Access</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketplace Listings Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-stone-900">Featured Mahaweli Products & Services</h2>
+            <p id="results-count" class="text-sm text-stone-500 mt-1">Showing all available listings from Mahaweli entrepreneurs</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="sort-select" class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Sort by:</label>
+            <select id="sort-select" onchange="filterMarketplace()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-mahaweli-600">
+              <option value="featured">Featured First</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Product Grid Container -->
+        <div id="marketplace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-marketplace" class="hidden text-center py-16 bg-white rounded-2xl border border-stone-200">
+          <div class="w-16 h-16 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="search-x" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-stone-900">No matching products or services</h3>
+          <p class="text-sm text-stone-500 mt-1 max-w-md mx-auto">Try adjusting your Mahaweli System filter, category selection, or search keywords.</p>
+          <button onclick="resetFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-mahaweli-800 text-white text-sm font-semibold hover:bg-mahaweli-900 transition">
+            Reset All Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured Entrepreneurs Banner Strip -->
+      <div class="bg-stone-100 border-y border-stone-200 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-mahaweli-700">Verified Producers & SMEs</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Explore Entrepreneur Portfolios</h2>
+            </div>
+            <button onclick="switchView('entrepreneurs')" class="inline-flex items-center gap-2 text-sm font-bold text-mahaweli-800 hover:text-mahaweli-900 cursor-pointer">
+              <span>View All SME Portfolios</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="featured-entrepreneurs-strip" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ENTREPRENEURS DIRECTORY ==================== -->
+    <section id="view-entrepreneurs" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="max-w-3xl mb-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mahaweli-100 text-mahaweli-800 text-xs font-bold mb-3">
+          <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+          Mahaweli SME & Farmer Directory
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-stone-900">Registered Mahaweli Entrepreneurs</h1>
+        <p class="text-stone-600 mt-2 text-base">
+          Browse full manufacturer profiles, certifications, production capacities, and direct factory/farm contact details across Sri Lanka's Mahaweli systems.
+        </p>
+      </div>
+
+      <div id="entrepreneurs-directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ABOUT MAHAWELI SYSTEMS ==================== -->
+    <section id="view-systems" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="bg-mahaweli-900 rounded-3xl p-8 sm:p-12 text-white mb-10 relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta-400">Sri Lanka's Agricultural Heartland</span>
+          <h1 class="font-display text-3xl sm:text-4xl font-extrabold mt-2">Understanding the Mahaweli Economic Systems</h1>
+          <p class="text-mahaweli-100 mt-4 leading-relaxed">
+            The Mahaweli Development Programme transformed Sri Lanka's dry and intermediate zones into thriving agro-industrial hubs. Today, thousands of smallholder farmers and rural SMEs produce export-grade grains, spices, dairy, handlooms, and value-added foods across these specialized systems.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-mahaweli-100 text-mahaweli-800 flex items-center justify-center font-display font-extrabold text-lg mb-4">H</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">System H — Kalawewa & Tambuttegama</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Famous for traditional heirloom paddy varieties (Suwandel, Kalu Heenati), big onions, chillies, and commercial seed production in the North Central Province.</p>
+          <button onclick="filterBySystemFromGuide('System H')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse System H Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-terracotta-100 text-terracotta-700 flex items-center justify-center font-display font-extrabold text-lg mb-4">C</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">System C — Girandurukotte & Mahiyanganaya</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Rich in wild forest bee honey, herbal infusions, organic maize, banana cultivation, and indigenous Vedda-inspired eco-crafts.</p>
+          <button onclick="filterBySystemFromGuide('System C')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse System C Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-mahaweli-100 text-mahaweli-800 flex items-center justify-center font-display font-extrabold text-lg mb-4">B</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">System B — Welikanda & Polonnaruwa</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Renowned for natural reed & cane weaving, handloom textile clusters, inland fisheries, and high-yield parboiled rice mills.</p>
+          <button onclick="filterBySystemFromGuide('System B')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse System B Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-terracotta-100 text-terracotta-700 flex items-center justify-center font-display font-extrabold text-lg mb-4">M</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">Moragahakanda & Laggala</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Nestled near the Knuckles conservation range; specializes in gourmet oyster & wood-ear mushrooms, dehydrated tropical fruits, and cardamom.</p>
+          <button onclick="filterBySystemFromGuide('Moragahakanda')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse Moragahakanda Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-mahaweli-100 text-mahaweli-800 flex items-center justify-center font-display font-extrabold text-lg mb-4">V</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">Victoria & Kotmale</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Central hill-country watershed producing pure Kithul treacle, organic jaggery, artisanal teas, and cool-climate vegetables.</p>
+          <button onclick="filterBySystemFromGuide('Victoria')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse Victoria Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-terracotta-100 text-terracotta-700 flex items-center justify-center font-display font-extrabold text-lg mb-4">G</div>
+          <h3 class="font-display text-lg font-bold text-stone-900">System G — Elahera & Bakamuna</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">Leading hub for agro-engineering SMEs, solar drip-irrigation fabrication, organic fertilizer units, and commercial floriculture.</p>
+          <button onclick="filterBySystemFromGuide('System G')" class="mt-4 text-xs font-bold text-mahaweli-800 hover:underline inline-flex items-center gap-1">Browse System G Listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ROLE DASHBOARD (ENTREPRENEUR OR VISITOR) ==================== -->
+    <section id="view-dashboard" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div id="dashboard-content">
+        <!-- Rendered dynamically based on logged-in role (Entrepreneur vs Visitor) -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: ENTREPRENEUR PORTFOLIO SHOWCASE ==================== -->
+  <div id="portfolio-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-stone-900/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4">
+        <div id="portfolio-modal-body">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CONTACT MANUFACTURER / SEND INQUIRY ==================== -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-stone-900/70 backdrop-blur-sm p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+        <div class="bg-mahaweli-900 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-terracotta-400">Direct Manufacturer Inquiry</span>
+            <h3 id="contact-modal-title" class="font-display text-xl font-bold mt-0.5">Contact Entrepreneur</h3>
+          </div>
+          <button onclick="closeModal('contact-modal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- Direct Contact Details Box (Always Visible to Visitors) -->
+          <div id="contact-direct-details" class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Website Inquiry Form -->
+          <form id="inquiry-form" onsubmit="submitInquiry(event)" class="space-y-4">
+            <input type="hidden" id="inquiry-entrepreneur-id" />
+            <input type="hidden" id="inquiry-product-title" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Your Name *</label>
+                <input type="text" id="inquiry-sender-name" required placeholder="e.g. Kasun Perera" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Your Phone / WhatsApp *</label>
+                <input type="text" id="inquiry-sender-phone" required placeholder="+94 77 123 4567" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Your Email Address *</label>
+              <input type="email" id="inquiry-sender-email" required placeholder="buyer@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Product / Service & Quantity Needed *</label>
+              <textarea id="inquiry-message" rows="3" required placeholder="Hello, I would like to request wholesale pricing and delivery details..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="closeModal('contact-modal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Send Inquiry via Website</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SEPARATE VISITOR & ENTREPRENEUR LOGIN / REGISTER ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-stone-900/70 backdrop-blur-sm p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+        <!-- Top Role Switcher Tabs -->
+        <div class="grid grid-cols-2 border-b border-stone-200 bg-stone-50">
+          <button id="tab-role-visitor" onclick="switchAuthRole('visitor')" class="py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>Visitor / Buyer Portal</span>
+          </button>
+          <button id="tab-role-entrepreneur" onclick="switchAuthRole('entrepreneur')" class="py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span>Entrepreneur / SME Portal</span>
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 id="auth-heading" class="font-display text-2xl font-extrabold text-stone-900">Visitor Login</h3>
+              <p id="auth-subheading" class="text-xs text-stone-500 mt-1">Save suppliers, track inquiries & access wholesale sheets</p>
+            </div>
+            <button onclick="closeModal('auth-modal')" class="p-2 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Login vs Register Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-stone-100 mb-5 w-full">
+            <button id="auth-mode-login" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-sm transition cursor-pointer">
+              Sign In
+            </button>
+            <button id="auth-mode-register" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-lg text-xs font-bold text-stone-600 transition cursor-pointer">
+              Create New Account
+            </button>
+          </div>
+
+          <!-- Auth Form -->
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <!-- Extra Registration Fields -->
+            <div id="register-extra-fields" class="hidden space-y-3">
+              <div>
+                <label id="reg-name-label" class="block text-xs font-bold text-stone-700 mb-1">Full Name *</label>
+                <input type="text" id="auth-name" placeholder="Enter your name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+              </div>
+
+              <!-- Entrepreneur-only registration fields -->
+              <div id="reg-entrepreneur-fields" class="hidden space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Enterprise / Farm Business Name *</label>
+                  <input type="text" id="auth-business-name" placeholder="e.g. Kalawewa Organic Agro Exports" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Mahaweli System *</label>
+                    <select id="auth-system" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:ring-2 focus:ring-mahaweli-600 focus:outline-none">
+                      <option value="System H">System H (Kalawewa)</option>
+                      <option value="System C">System C (Girandurukotte)</option>
+                      <option value="System B">System B (Welikanda)</option>
+                      <option value="System G">System G (Elahera)</option>
+                      <option value="Moragahakanda">Moragahakanda / Laggala</option>
+                      <option value="Victoria">Victoria / Kotmale</option>
+                      <option value="Huruluwewa">Huruluwewa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Contact Phone / WhatsApp *</label>
+                    <input type="text" id="auth-phone" placeholder="+94 71 234 5678" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Email Address *</label>
+              <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Password *</label>
+              <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-mahaweli-600 focus:outline-none" />
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white font-bold text-sm shadow-md transition cursor-pointer">
+              Sign In to Portal
+            </button>
+          </form>
+
+          <!-- 1-Click Demo Login Box -->
+          <div class="mt-6 pt-5 border-t border-stone-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 text-center mb-3">Instant 1-Click Demo Access</p>
+            <div id="demo-login-container">
+              <!-- Dynamically rendered based on selected role -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-stone-900 text-stone-300 border-t border-stone-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-mahaweli-700 flex items-center justify-center text-white">
+              <i data-lucide="sprout" class="w-6 h-6 text-terracotta-300"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl text-white">Mahaweli<span class="text-mahaweli-400">Market</span></span>
+          </div>
+          <p class="mt-3 text-sm text-stone-400 max-w-md leading-relaxed">
+            Bridging rural farmers, agro-processors, and artisan SMEs across Sri Lanka's Mahaweli systems directly with local and international buyers.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs text-stone-400">
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">System H</span>
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">System C</span>
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">System B</span>
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">System G</span>
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">Moragahakanda</span>
+            <span class="px-2.5 py-1 rounded-md bg-stone-800">Victoria</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Platform Portals</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="switchView('marketplace')" class="hover:text-white transition">Browse Marketplace</button></li>
+            <li><button onclick="switchView('entrepreneurs')" class="hover:text-white transition">SME Portfolios Directory</button></li>
+            <li><button onclick="openAuthModal('visitor', 'login')" class="hover:text-white transition">Visitor / Buyer Login</button></li>
+            <li><button onclick="openAuthModal('entrepreneur', 'login')" class="hover:text-white transition">Entrepreneur SME Portal</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Mahaweli Support Desk</h4>
+          <ul class="space-y-2 text-sm text-stone-400">
+            <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-mahaweli-400"></i> No. 500, T.B. Jayah Mawatha, Colombo 10</li>
+            <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-mahaweli-400"></i> +94 11 268 7491</li>
+            <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-mahaweli-400"></i> sme-hub@mahawelimarket.lk</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-10 pt-6 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-2">
+        <p>© 2026 Mahaweli Marketplace — Sri Lanka SME & Farmer Digital Initiative.</p>
+        <p>Direct Producer-to-Buyer Showcase Platform</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // 1. INITIAL MOCK DATA (Entrepreneurs & Products across Mahaweli Systems)
+    const defaultEntrepreneurs = [
+      {
+        id: 'ent-1',
+        businessName: 'Dumbara Agro & Mushroom Producers',
+        ownerName: 'Nimal Bandara Wijesinghe',
+        email: 'nimal@dumbaraagro.lk',
+        phone: '+94 77 452 8890',
+        whatsapp: '94774528890',
+        system: 'Moragahakanda',
+        town: 'Laggala - Pallegama',
+        address: 'No. 42, New Town Industrial Zone, Laggala, Moragahakanda',
+        website: 'www.dumbaraagro.lk',
+        tagline: 'Climate-controlled gourmet mushrooms & solar-dehydrated tropical fruits from the Knuckles foothills.',
+        bio: 'Founded in 2019 in the Moragahakanda-Laggala resettlement zone, Dumbara Agro empowers 35 smallholder out-grower families. We cultivate organic American Oyster and Abalone mushrooms alongside solar-dehydrated mango, jackfruit, and pineapple snacks with zero preservatives.',
+        certifications: ['SL-GAP Certified', 'GMP Food Safety', 'Organic Sri Lanka'],
+        capacity: '2,500 kg / month',
+        exportReady: true,
+        bannerGradient: 'from-mahaweli-900 via-mahaweli-800 to-emerald-700',
+        avatarColor: 'bg-mahaweli-700',
+        verified: true
+      },
+      {
+        id: 'ent-2',
+        businessName: 'Kalawewa Heritage Rice Mills',
+        ownerName: 'Chandrika Kumari Herath',
+        email: 'sales@kalawewarice.lk',
+        phone: '+94 71 893 2210',
+        whatsapp: '94718932210',
+        system: 'System H',
+        town: 'Tambuttegama',
+        address: 'Track 04, Galnewa Road, Tambuttegama (Mahaweli System H)',
+        website: 'www.kalawewarice.lk',
+        tagline: 'Preserving ancient Sri Lankan heirloom paddy varieties irrigated by the historic Kalawewa reservoir.',
+        bio: 'Operating in the heart of Mahaweli System H, our women-led milling enterprise partners with 120 traditional paddy farmers to cultivate chemical-free Suwandel, Kalu Heenati, Pachchaperumal, and Kuruluthuda rice using eco-friendly parboiling and stone-polishing techniques.',
+        certifications: ['ISO 22000', 'SL-GAP Certified', 'Women-Led SME'],
+        capacity: '18 Metric Tons / month',
+        exportReady: true,
+        bannerGradient: 'from-amber-900 via-terracotta-700 to-amber-600',
+        avatarColor: 'bg-terracotta-600',
+        verified: true
+      },
+      {
+        id: 'ent-3',
+        businessName: 'Kotmale Kithul & Highland Naturals',
+        ownerName: 'Rohan Dissanayake',
+        email: 'rohan@kotmalekithul.lk',
+        phone: '+94 76 310 5541',
+        whatsapp: '94763105541',
+        system: 'Victoria',
+        town: 'Kotmale / Hanguranketha',
+        address: '18/B Reservoir View Road, Kotmale (Victoria Zone)',
+        website: 'www.kotmalekithul.lk',
+        tagline: 'Single-origin pure Kithul treacle, organic jaggery, and aromatic hill-country spices.',
+        bio: 'Harvested sustainably from wild Caryota urens palms bordering the Victoria and Kotmale reservoirs, our traditional tappers boil fresh Kithul sap over cinnamon wood fires to craft thick, unblended treacle and molded jaggery rounds.',
+        certifications: ['GI Protected Kithul', '100% Pure Single-Origin'],
+        capacity: '1,800 Liters / month',
+        exportReady: true,
+        bannerGradient: 'from-stone-900 via-amber-900 to-mahaweli-900',
+        avatarColor: 'bg-amber-700',
+        verified: true
+      },
+      {
+        id: 'ent-4',
+        businessName: 'Girandurukotte Wild Bee & Herbal Co-op',
+        ownerName: 'Sunil Shantha Rathnayake',
+        email: 'info@mahawelibee.lk',
+        phone: '+94 77 902 1145',
+        whatsapp: '94779021145',
+        system: 'System C',
+        town: 'Girandurukotte',
+        address: 'Diyabeduma Junction, Girandurukotte (Mahaweli System C)',
+        website: 'www.mahawelibee.lk',
+        tagline: 'Raw multiflora forest bee honey, Ayurvedic herbal teas, and moringa leaf powders.',
+        bio: 'A collective of 48 apiculturists and herbal growers in System C. Using modern movable-frame bee boxes placed near dry-zone medicinal flora, we harvest raw, unfiltered honey alongside shade-dried Moringa, Ranawara, and Belimal infusions.',
+        certifications: ['Ayurveda Dept Approved', 'SL-GAP Certified'],
+        capacity: '1,200 Jars / month',
+        exportReady: false,
+        bannerGradient: 'from-emerald-900 via-mahaweli-700 to-teal-700',
+        avatarColor: 'bg-emerald-700',
+        verified: true
+      },
+      {
+        id: 'ent-5',
+        businessName: 'Welikanda Handloom & Reed Artisans',
+        ownerName: 'Malini Jayasuriya',
+        email: 'malini@welikandacrafts.lk',
+        phone: '+94 75 640 7782',
+        whatsapp: '94756407782',
+        system: 'System B',
+        town: 'Welikanda',
+        address: 'No. 15, Craft Village, Welikanda (Mahaweli System B)',
+        website: 'www.welikandacrafts.lk',
+        tagline: 'Eco-friendly Pan (reed) woven baskets, table mats, and natural-dyed cotton handlooms.',
+        bio: 'Bringing together 60 rural women artisans in Mahaweli System B, we transform locally harvested Gallaha reeds and hand-spun cotton into contemporary homeware, resort tableware, and bespoke corporate gift packaging.',
+        certifications: ['National Crafts Council', 'Fair Trade Partner'],
+        capacity: '3,000 Units / month',
+        exportReady: true,
+        bannerGradient: 'from-terracotta-700 via-orange-800 to-stone-800',
+        avatarColor: 'bg-orange-700',
+        verified: true
+      },
+      {
+        id: 'ent-6',
+        businessName: 'Elahera GreenTech Agro Engineering',
+        ownerName: 'Eng. Ruwan Pathirana',
+        email: 'ruwan@elaheragreentech.lk',
+        phone: '+94 77 229 6630',
+        whatsapp: '94772296630',
+        system: 'System G',
+        town: 'Bakamuna / Elahera',
+        address: 'Plot 09, Elahera Canal Road, Bakamuna (System G)',
+        website: 'www.elaheragreentech.lk',
+        tagline: 'Solar-powered micro drip irrigation systems, paddy threshers & greenhouse installation.',
+        bio: 'An engineering SME born in Mahaweli System G dedicated to modernizing dry-zone agriculture. We design, fabricate, and install affordable solar water pumps, automated drip irrigation kits, and poly-tunnel greenhouses across all Mahaweli zones.',
+        certifications: ['CESC Certified', 'ISO 9001 Engineering'],
+        capacity: '40 Installations / month',
+        exportReady: false,
+        bannerGradient: 'from-slate-900 via-mahaweli-900 to-cyan-900',
+        avatarColor: 'bg-cyan-800',
+        verified: true
+      }
+    ];
+
+    const defaultProducts = [
+      {
+        id: 'prod-1',
+        entrepreneurId: 'ent-2',
+        title: 'Organic Suwandel & Kalu Heenati Heirloom Rice (5kg Pack)',
+        category: 'Fresh Produce & Grains',
+        system: 'System H',
+        priceLKR: 2450,
+        unit: '5 kg Vacuum Pack (MOQ: 10 Packs)',
+        image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
+        description: 'Aromatic traditional Sri Lankan red and white heirloom rice cultivated in Kalawewa System H without synthetic pesticides. Rich in antioxidants and low glycemic index.',
+        featured: true
+      },
+      {
+        id: 'prod-2',
+        entrepreneurId: 'ent-1',
+        title: 'Solar-Dehydrated Organic Mango & Jackfruit Slices',
+        category: 'Value-Added Foods',
+        system: 'Moragahakanda',
+        priceLKR: 950,
+        unit: '250g Export Pouch (MOQ: 20 Pouches)',
+        image: 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80',
+        description: 'Sun-ripened Karuthakolomban mango and organic young jackfruit gently dehydrated in hygienic solar tunnels in Laggala. No added sugar or sulfites.',
+        featured: true
+      },
+      {
+        id: 'prod-3',
+        entrepreneurId: 'ent-3',
+        title: 'Pure Single-Origin Kotmale Kithul Treacle (750ml)',
+        category: 'Value-Added Foods',
+        system: 'Victoria',
+        priceLKR: 1850,
+        unit: '750ml Glass Bottle (MOQ: 12 Bottles)',
+        image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80',
+        description: '100% pure, unadulterated Kithul palm nectar slow-boiled over firewood in Kotmale. Rich caramel notes ideal for gourmet hospitality, bakeries, and retail.',
+        featured: true
+      },
+      {
+        id: 'prod-4',
+        entrepreneurId: 'ent-4',
+        title: 'Raw Multiflora Forest Bee Honey & Moringa Infusion',
+        category: 'Spices & Herbal',
+        system: 'System C',
+        priceLKR: 1600,
+        unit: '500g Glass Jar (MOQ: 15 Jars)',
+        image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=800&q=80',
+        description: 'Cold-extracted raw wildflower honey harvested by System C bee-keeping cooperatives near Girandurukotte forest reserves.',
+        featured: true
+      },
+      {
+        id: 'prod-5',
+        entrepreneurId: 'ent-5',
+        title: 'Handwoven Natural Reed (Pan) Tableware & Basket Set',
+        category: 'Handloom & Crafts',
+        system: 'System B',
+        priceLKR: 3200,
+        unit: 'Set of 6 Placemats + Basket',
+        image: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80',
+        description: 'Eco-luxury woven reed dining mats and storage baskets handcrafted by women artisans in Welikanda using plant-based natural dyes.',
+        featured: true
+      },
+      {
+        id: 'prod-6',
+        entrepreneurId: 'ent-6',
+        title: '1-Acre Solar Drip Irrigation & Fertigation System Setup',
+        category: 'Eco-Tourism & Services',
+        system: 'System G',
+        priceLKR: 185000,
+        unit: 'Complete Turnkey Installation',
+        image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80',
+        description: 'End-to-end engineering service including DC solar submersible pump, UV-stabilized drip laterals, sand filter, and farmer training across Mahaweli zones.',
+        featured: true
+      },
+      {
+        id: 'prod-7',
+        entrepreneurId: 'ent-1',
+        title: 'Dried Gourmet Oyster & Abalone Mushrooms (Bulk)',
+        category: 'Spices & Herbal',
+        system: 'Moragahakanda',
+        priceLKR: 2800,
+        unit: '1 kg Food-Service Pack',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
+        description: 'Organically grown on sterilized sawdust media in Laggala. High protein content with 12-month shelf life for hotels and spice exporters.',
+        featured: false
+      },
+      {
+        id: 'prod-8',
+        entrepreneurId: 'ent-3',
+        title: 'True Ceylon Cinnamon Quills & Clove Gift Assortment',
+        category: 'Spices & Herbal',
+        system: 'Victoria',
+        priceLKR: 2100,
+        unit: '400g Wooden Spice Box',
+        image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80',
+        description: 'Hand-rolled Alba-grade Ceylon cinnamon quills, aromatic cloves, and green cardamom harvested from mid-country home gardens in Victoria.',
+        featured: false
+      },
+      {
+        id: 'prod-9',
+        entrepreneurId: 'ent-2',
+        title: 'Red Kekulu & Kuruluthuda Traditional Rice Flour',
+        category: 'Fresh Produce & Grains',
+        system: 'System H',
+        priceLKR: 680,
+        unit: '2 kg Pack (MOQ: 25 Packs)',
+        image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80',
+        description: 'Finely stone-milled whole-grain heirloom red rice flour ideal for traditional Sri Lankan string hoppers, pittu, and healthy gluten-free baking.',
+        featured: false
+      }
+    ];
+
+    const defaultInquiries = [
+      {
+        id: 'inq-101',
+        entrepreneurId: 'ent-1',
+        productTitle: 'Solar-Dehydrated Organic Mango & Jackfruit Slices',
+        senderName: 'Amaya Jayawardena (Ceylon Organics Ltd)',
+        senderPhone: '+94 77 112 3344',
+        senderEmail: 'procurement@ceylonorganics.lk',
+        message: 'Hello Nimal, we are looking to source 150 pouches of dehydrated mango and jackfruit monthly for our Colombo retail outlets. Please share wholesale FOB/Colombo delivery pricing.',
+        date: '2026-12-14 09:45 AM',
+        status: 'New'
+      }
+    ];
+
+    // 2. STATE MANAGEMENT (Persisted in localStorage)
+    let state = {
+      entrepreneurs: JSON.parse(localStorage.getItem('mahaweli_entrepreneurs')) || defaultEntrepreneurs,
+      products: JSON.parse(localStorage.getItem('mahaweli_products')) || defaultProducts,
+      inquiries: JSON.parse(localStorage.getItem('mahaweli_inquiries')) || defaultInquiries,
+      currentUser: JSON.parse(localStorage.getItem('mahaweli_user')) || null, // { role: 'visitor'|'entrepreneur', id, name, email, entrepreneurId? }
+      savedProductIds: JSON.parse(localStorage.getItem('mahaweli_saved')) || ['prod-1', 'prod-3'],
+      currency: 'LKR', // 'LKR' or 'USD'
+      exchangeRate: 300, // 1 USD = 300 LKR
+      authModalRole: 'visitor',
+      authModalMode: 'login'
+    };
+
+    function saveState() {
+      localStorage.setItem('mahaweli_entrepreneurs', JSON.stringify(state.entrepreneurs));
+      localStorage.setItem('mahaweli_products', JSON.stringify(state.products));
+      localStorage.setItem('mahaweli_inquiries', JSON.stringify(state.inquiries));
+      localStorage.setItem('mahaweli_user', JSON.stringify(state.currentUser));
+      localStorage.setItem('mahaweli_saved', JSON.stringify(state.savedProductIds));
+    }
+
+    // 3. UTILITIES & FORMATTING
+    function formatPrice(lkrAmount) {
+      if (state.currency === 'LKR') {
+        return `Rs. ${Number(lkrAmount).toLocaleString('en-LK')}`;
+      } else {
+        const usd = (Number(lkrAmount) / state.exchangeRate).toFixed(2);
+        return `$${usd} USD`;
+      }
+    }
+
+    function toggleCurrency() {
+      state.currency = state.currency === 'LKR' ? 'USD' : 'LKR';
+      document.getElementById('currency-label').textContent =
+        state.currency === 'LKR' ? 'Currency: LKR (Rs.)' : 'Currency: USD ($)';
+      filterMarketplace();
+      showToast(`Prices updated to ${state.currency}`, 'info');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-mahaweli-900 border-mahaweli-700' : type === 'error' ? 'bg-red-900 border-red-700' : 'bg-stone-900 border-stone-700';
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl border text-sm font-medium flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 text-terracotta-400 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function copyText(text, label = 'Copied') {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`${label}: ${text}`);
+    }
+
+    // 4. NAVIGATION & VIEW SWITCHING
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-white', 'text-mahaweli-800', 'shadow-sm');
+          btn.classList.remove('text-stone-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-mahaweli-800', 'shadow-sm');
+          btn.classList.add('text-stone-600');
+        }
+      });
+
+      if (viewName === 'entrepreneurs') renderEntrepreneursDirectory();
+      if (viewName === 'dashboard') renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function filterBySystemFromGuide(systemName) {
+      switchView('marketplace');
+      document.getElementById('system-filter').value = systemName;
+      filterMarketplace();
+    }
+
+    // 5. RENDER MARKETPLACE & FILTERS
+    function filterMarketplace() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const system = document.getElementById('system-filter').value;
+      const category = document.getElementById('category-filter').value;
+      const sort = document.getElementById('sort-select').value;
+
+      let filtered = state.products.filter(prod => {
+        const ent = state.entrepreneurs.find(e => e.id === prod.entrepreneurId);
+        const matchesSystem = system === 'ALL' || prod.system === system;
+        const matchesCategory = category === 'ALL' || prod.category === category;
+        const matchesQuery =
+          !query ||
+          prod.title.toLowerCase().includes(query) ||
+          prod.description.toLowerCase().includes(query) ||
+          prod.system.toLowerCase().includes(query) ||
+          prod.category.toLowerCase().includes(query) ||
+          (ent && ent.businessName.toLowerCase().includes(query));
+
+        return matchesSystem && matchesCategory && matchesQuery;
+      });
+
+      if (sort === 'price-low') {
+        filtered.sort((a, b) => a.priceLKR - b.priceLKR);
+      } else if (sort === 'price-high') {
+        filtered.sort((a, b) => b.priceLKR - a.priceLKR);
+      } else {
+        filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+      }
+
+      renderMarketplaceGrid(filtered);
+      document.getElementById('results-count').textContent =
+        `Showing ${filtered.length} product${filtered.length === 1 ? '' : 's'} & service${filtered.length === 1 ? '' : 's'}`;
+      document.getElementById('stat-products').textContent = state.products.length;
+      document.getElementById('stat-entrepreneurs').textContent = state.entrepreneurs.length;
+    }
+
+    function quickFilter(category) {
+      document.getElementById('category-filter').value = category;
+      filterMarketplace();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('system-filter').value = 'ALL';
+      document.getElementById('category-filter').value = 'ALL';
+      document.getElementById('sort-select').value = 'featured';
+      filterMarketplace();
+    }
+
+    function toggleSaveProduct(productId) {
+      if (!state.currentUser || state.currentUser.role !== 'visitor') {
+        openAuthModal('visitor', 'login');
+        showToast('Sign in as a Visitor/Buyer to bookmark favorite products', 'info');
+        return;
+      }
+      const idx = state.savedProductIds.indexOf(productId);
+      if (idx > -1) {
+        state.savedProductIds.splice(idx, 1);
+        showToast('Removed from your saved items', 'info');
+      } else {
+        state.savedProductIds.push(productId);
+        showToast('Saved to your Visitor Buyer list');
+      }
+      saveState();
+      filterMarketplace();
+    }
+
+    function renderMarketplaceGrid(productsList) {
+      const grid = document.getElementById('marketplace-grid');
+      const emptyState = document.getElementById('empty-marketplace');
+
+      if (productsList.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = productsList.map(prod => {
+        const ent = state.entrepreneurs.find(e => e.id === prod.entrepreneurId) || state.entrepreneurs[0];
+        const isSaved = state.currentUser?.role === 'visitor' && state.savedProductIds.includes(prod.id);
+
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+            <!-- Image Header -->
+            <div class="relative h-52 bg-stone-100 overflow-hidden group">
+              <img
+                src="${prod.image}"
+                alt="${prod.title}"
+                onerror="this.onerror=null; this.src='https://placehold.co/800x500/065f46/ffffff?text=${encodeURIComponent(prod.system + ' Product')}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-stone-900/60 via-transparent to-transparent"></div>
+
+              <!-- Top Badges -->
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-mahaweli-900/90 backdrop-blur-sm text-white text-[11px] font-bold tracking-wide shadow-sm">
+                  ${prod.system}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-sm text-stone-800 text-[11px] font-semibold shadow-sm">
+                  ${prod.category}
+                </span>
+              </div>
+
+              <!-- Save Bookmark Button -->
+              <button
+                onclick="toggleSaveProduct('${prod.id}')"
+                title="${isSaved ? 'Saved in Buyer List' : 'Save Product'}"
+                class="absolute top-3 right-3 w-9 h-9 rounded-xl ${isSaved ? 'bg-terracotta-500 text-white' : 'bg-white/90 text-stone-700 hover:bg-white'} flex items-center justify-center shadow-sm transition cursor-pointer"
+              >
+                <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+              </button>
+
+              <!-- Price Tag Bottom Left -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+                <div>
+                  <span class="font-display text-lg font-extrabold text-white drop-shadow">${formatPrice(prod.priceLKR)}</span>
+                  <span class="block text-[11px] text-stone-200">${prod.unit}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-display text-lg font-bold text-stone-900 leading-snug line-clamp-2">
+                ${prod.title}
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-stone-600 line-clamp-2 leading-relaxed">
+                ${prod.description}
+              </p>
+
+              <!-- Manufacturer / Entrepreneur Info Strip -->
+              <div class="mt-4 pt-3.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                <button onclick="openPortfolioModal('${ent.id}')" class="flex items-center gap-2.5 text-left group cursor-pointer min-w-0">
+                  <div class="w-9 h-9 rounded-xl ${ent.avatarColor} text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    ${ent.businessName.substring(0, 2).toUpperCase()}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs font-bold text-stone-900 group-hover:text-mahaweli-800 truncate transition">${ent.businessName}</span>
+                      <i data-lucide="badge-check" class="w-3.5 h-3.5 text-mahaweli-600 shrink-0"></i>
+                    </div>
+                    <span class="block text-[11px] text-stone-500 truncate">${ent.town} • ${ent.phone}</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="mt-4 grid grid-cols-2 gap-2.5 pt-1">
+                <button
+                  onclick="openPortfolioModal('${ent.id}')"
+                  class="px-3 py-2.5 rounded-xl border border-stone-300 hover:border-mahaweli-700 hover:bg-mahaweli-50 text-stone-800 hover:text-mahaweli-900 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                >
+                  <i data-lucide="briefcase" class="w-3.5 h-3.5 text-mahaweli-700"></i>
+                  <span>View Portfolio</span>
+                </button>
+                <button
+                  onclick="openContactModal('${ent.id}', '${prod.title.replace(/'/g, "\\'")}')"
+                  class="px-3 py-2.5 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
+                >
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 text-terracotta-300"></i>
+                  <span>Contact Seller</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderFeaturedEntrepreneursStrip() {
+      const container = document.getElementById('featured-entrepreneurs-strip');
+      container.innerHTML = state.entrepreneurs.slice(0, 3).map(ent => {
+        const productCount = state.products.filter(p => p.entrepreneurId === ent.id).length;
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl ${ent.avatarColor} text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm shrink-0">
+                    ${ent.businessName.substring(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="font-display font-bold text-stone-900 text-base leading-tight">${ent.businessName}</h3>
+                      <i data-lucide="badge-check" class="w-4 h-4 text-mahaweli-600 shrink-0"></i>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-0.5">${ent.system} • ${ent.town}</p>
+                  </div>
+                </div>
+              </div>
+              <p class="mt-3 text-xs text-stone-600 line-clamp-2 leading-relaxed">${ent.tagline}</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${ent.certifications.slice(0, 2).map(c => `<span class="px-2 py-0.5 rounded-md bg-mahaweli-50 text-mahaweli-800 text-[11px] font-semibold">${c}</span>`).join('')}
+                <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[11px] font-medium">${productCount} Products</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-stone-700">${ent.phone}</span>
+              <button onclick="openPortfolioModal('${ent.id}')" class="text-xs font-bold text-mahaweli-800 hover:text-mahaweli-900 inline-flex items-center gap-1 cursor-pointer">
+                <span>Open Portfolio</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderEntrepreneursDirectory() {
+      const grid = document.getElementById('entrepreneurs-directory-grid');
+      grid.innerHTML = state.entrepreneurs.map(ent => {
+        const entProducts = state.products.filter(p => p.entrepreneurId === ent.id);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+            <div class="h-24 bg-gradient-to-r ${ent.bannerGradient} p-4 flex items-start justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-black/30 backdrop-blur-sm text-white text-xs font-bold">${ent.system}</span>
+              ${ent.exportReady ? '<span class="px-2.5 py-1 rounded-lg bg-terracotta-500 text-white text-[11px] font-bold">Export Ready</span>' : ''}
+            </div>
+            <div class="px-6 pb-6 flex-1 flex flex-col">
+              <div class="-mt-8 mb-3 flex items-end justify-between">
+                <div class="w-16 h-16 rounded-2xl ${ent.avatarColor} border-4 border-white text-white font-display font-extrabold text-xl flex items-center justify-center shadow-md">
+                  ${ent.businessName.substring(0, 2).toUpperCase()}
+                </div>
+                <span class="text-xs font-semibold text-stone-500">${entProducts.length} Active Listings</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-display text-lg font-bold text-stone-900">${ent.businessName}</h3>
+                <i data-lucide="badge-check" class="w-4 h-4 text-mahaweli-600 shrink-0"></i>
+              </div>
+              <p class="text-xs font-medium text-stone-500 mt-0.5">Founder: ${ent.ownerName} • ${ent.town}</p>
+              <p class="text-sm text-stone-600 mt-3 line-clamp-3 leading-relaxed">${ent.bio}</p>
+
+              <!-- Direct Contact Preview -->
+              <div class="mt-4 p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5 text-xs">
+                <div class="flex items-center gap-2 text-stone-700">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-mahaweli-700"></i>
+                  <span class="font-semibold">${ent.phone}</span>
+                </div>
+                <div class="flex items-center gap-2 text-stone-700">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 text-mahaweli-700"></i>
+                  <span class="truncate">${ent.email}</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                ${ent.certifications.map(cert => `<span class="px-2.5 py-0.5 rounded-md bg-mahaweli-50 text-mahaweli-800 text-[11px] font-semibold">${cert}</span>`).join('')}
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-stone-100 grid grid-cols-2 gap-2.5">
+                <button onclick="openPortfolioModal('${ent.id}')" class="py-2.5 px-3 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white text-xs font-bold transition cursor-pointer">
+                  Full Portfolio
+                </button>
+                <button onclick="openContactModal('${ent.id}', 'General Business Inquiry')" class="py-2.5 px-3 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs font-bold transition cursor-pointer">
+                  Send Message
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // 6. ENTREPRENEUR PORTFOLIO MODAL
+    function openPortfolioModal(entrepreneurId) {
+      const ent = state.entrepreneurs.find(e => e.id === entrepreneurId);
+      if (!ent) return;
+      const entProducts = state.products.filter(p => p.entrepreneurId === ent.id);
+
+      const modalBody = document.getElementById('portfolio-modal-body');
+      modalBody.innerHTML = `
+        <!-- Cover Banner -->
+        <div class="relative h-40 sm:h-48 bg-gradient-to-r ${ent.bannerGradient} p-6 flex items-start justify-between">
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-black/35 backdrop-blur-sm text-white text-xs font-bold">${ent.system} — ${ent.town}</span>
+            ${ent.exportReady ? '<span class="px-3 py-1 rounded-full bg-terracotta-500 text-white text-xs font-bold">Export Ready SME</span>' : ''}
+          </div>
+          <button onclick="closeModal('portfolio-modal')" class="p-2 rounded-xl bg-black/30 hover:bg-black/50 text-white transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="px-6 sm:px-8 pb-8">
+          <!-- Profile Header -->
+          <div class="-mt-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-stone-200">
+            <div class="flex items-end gap-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl ${ent.avatarColor} border-4 border-white text-white font-display font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg shrink-0">
+                ${ent.businessName.substring(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900">${ent.businessName}</h2>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-mahaweli-100 text-mahaweli-800 text-xs font-bold">
+                    <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Verified Mahaweli SME
+                  </span>
+                </div>
+                <p class="text-sm text-stone-600 mt-1">Entrepreneur / Proprietor: <strong class="text-stone-900">${ent.ownerName}</strong></p>
+              </div>
+            </div>
+
+            <button onclick="closeModal('portfolio-modal'); openContactModal('${ent.id}', 'Portfolio Inquiry - ${ent.businessName.replace(/'/g, "\\'")}')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white text-sm font-bold shadow-md transition cursor-pointer shrink-0">
+              <i data-lucide="send" class="w-4 h-4 text-terracotta-300"></i>
+              <span>Contact Manufacturer</span>
+            </button>
+          </div>
+
+          <!-- Two Column Portfolio Layout -->
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Story, Certifications & Direct Contact Details -->
+            <div class="lg:col-span-1 space-y-6">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">About the Enterprise</h4>
+                <p class="text-sm text-stone-700 leading-relaxed">${ent.bio}</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-mahaweli-50/80 border border-mahaweli-200/80 space-y-3">
+                <h4 class="font-display font-bold text-mahaweli-900 text-sm flex items-center gap-2">
+                  <i data-lucide="contact" class="w-4 h-4 text-mahaweli-700"></i>
+                  <span>Direct Manufacturer Contacts</span>
+                </h4>
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-mahaweli-100">
+                    <div>
+                      <span class="text-stone-400 block">Phone / WhatsApp</span>
+                      <span class="font-bold text-stone-900">${ent.phone}</span>
+                    </div>
+                    <button onclick="copyText('${ent.phone}', 'Phone copied')" class="p-1.5 rounded-lg hover:bg-stone-100 text-mahaweli-700 cursor-pointer" title="Copy Phone">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-mahaweli-100">
+                    <div class="min-w-0">
+                      <span class="text-stone-400 block">Email Address</span>
+                      <span class="font-bold text-stone-900 truncate block">${ent.email}</span>
+                    </div>
+                    <button onclick="copyText('${ent.email}', 'Email copied')" class="p-1.5 rounded-lg hover:bg-stone-100 text-mahaweli-700 shrink-0 cursor-pointer" title="Copy Email">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+
+                  <div class="bg-white p-2.5 rounded-xl border border-mahaweli-100">
+                    <span class="text-stone-400 block">Factory / Farm Location</span>
+                    <span class="font-semibold text-stone-800">${ent.address}</span>
+                  </div>
+
+                  <div class="bg-white p-2.5 rounded-xl border border-mahaweli-100 flex items-center justify-between">
+                    <div>
+                      <span class="text-stone-400 block">Monthly Capacity</span>
+                      <span class="font-bold text-mahaweli-800">${ent.capacity}</span>
+                    </div>
+                    <i data-lucide="factory" class="w-4 h-4 text-mahaweli-600"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Quality & Certifications</h4>
+                <div class="flex flex-wrap gap-2">
+                  ${ent.certifications.map(c => `
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold">
+                      <i data-lucide="shield-check" class="w-3.5 h-3.5 text-mahaweli-700"></i> ${c}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Entrepreneur's Product & Service Catalog -->
+            <div class="lg:col-span-2">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-display text-lg font-bold text-stone-900">Product & Service Catalog (${entProducts.length})</h4>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${entProducts.map(prod => `
+                  <div class="border border-stone-200 rounded-2xl overflow-hidden bg-stone-50/50 flex flex-col">
+                    <img
+                      src="${prod.image}"
+                      alt="${prod.title}"
+                      onerror="this.onerror=null; this.src='https://placehold.co/600x400/065f46/ffffff?text=Mahaweli+Item';"
+                      class="w-full h-36 object-cover"
+                    />
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                      <div>
+                        <span class="text-[11px] font-bold text-mahaweli-700">${prod.category}</span>
+                        <h5 class="font-display font-bold text-stone-900 text-sm mt-0.5">${prod.title}</h5>
+                        <p class="text-xs text-stone-600 mt-1.5 line-clamp-2">${prod.description}</p>
+                      </div>
+                      <div class="mt-3 pt-3 border-t border-stone-200/80 flex items-center justify-between">
+                        <div>
+                          <span class="font-display font-extrabold text-sm text-stone-900">${formatPrice(prod.priceLKR)}</span>
+                          <span class="block text-[10px] text-stone-500">${prod.unit}</span>
+                        </div>
+                        <button onclick="closeModal('portfolio-modal'); openContactModal('${ent.id}', '${prod.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-mahaweli-800 text-white text-xs font-bold hover:bg-mahaweli-900 transition cursor-pointer">
+                          Inquire
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('portfolio-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // 7. CONTACT SELLER / DIRECT INQUIRY MODAL
+    function openContactModal(entrepreneurId, productTitle) {
+      const ent = state.entrepreneurs.find(e => e.id === entrepreneurId);
+      if (!ent) return;
+
+      document.getElementById('contact-modal-title').textContent = ent.businessName;
+      document.getElementById('inquiry-entrepreneur-id').value = ent.id;
+      document.getElementById('inquiry-product-title').value = productTitle;
+
+      // Pre-fill user details if logged in
+      if (state.currentUser) {
+        document.getElementById('inquiry-sender-name').value = state.currentUser.name || '';
+        document.getElementById('inquiry-sender-email').value = state.currentUser.email || '';
+      }
+
+      document.getElementById('inquiry-message').value = `Hello ${ent.ownerName}, I am interested in "${productTitle}". Could you please share availability, wholesale pricing, and delivery options?`;
+
+      document.getElementById('contact-direct-details').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-mahaweli-800">Manufacturer Contact Card</span>
+          <span class="text-xs font-semibold text-stone-500">${ent.system} (${ent.town})</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200">
+            <span class="font-semibold text-stone-800"><i data-lucide="phone" class="w-3.5 h-3.5 inline mr-1 text-mahaweli-700"></i> ${ent.phone}</span>
+            <button type="button" onclick="copyText('${ent.phone}', 'Phone copied')" class="text-mahaweli-700 font-bold hover:underline cursor-pointer">Copy</button>
+          </div>
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200">
+            <span class="font-semibold text-stone-800 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 inline mr-1 text-mahaweli-700"></i> ${ent.email}</span>
+            <button type="button" onclick="copyText('${ent.email}', 'Email copied')" class="text-mahaweli-700 font-bold hover:underline ml-1 cursor-pointer">Copy</button>
+          </div>
+        </div>
+        <div class="text-xs text-stone-600 bg-white px-3 py-2 rounded-xl border border-stone-200">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 inline mr-1 text-terracotta-600"></i> <strong>Address:</strong> ${ent.address}
+        </div>
+      `;
+
+      document.getElementById('contact-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function submitInquiry(event) {
+      event.preventDefault();
+      const newInquiry = {
+        id: 'inq-' + Date.now(),
+        entrepreneurId: document.getElementById('inquiry-entrepreneur-id').value,
+        productTitle: document.getElementById('inquiry-product-title').value,
+        senderName: document.getElementById('inquiry-sender-name').value,
+        senderPhone: document.getElementById('inquiry-sender-phone').value,
+        senderEmail: document.getElementById('inquiry-sender-email').value,
+        message: document.getElementById('inquiry-message').value,
+        date: new Date().toLocaleString('en-LK', { dateStyle: 'medium', timeStyle: 'short' }),
+        status: 'New'
+      };
+
+      state.inquiries.unshift(newInquiry);
+      saveState();
+      closeModal('contact-modal');
+      showToast('Your inquiry was sent directly to the manufacturer!');
+
+      if (state.currentUser && document.getElementById('view-dashboard').classList.contains('hidden') === false) {
+        renderDashboard();
+      }
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // 8. SEPARATE VISITOR & ENTREPRENEUR AUTHENTICATION PORTALS
+    function openAuthModal(role = 'visitor', mode = 'login') {
+      state.authModalRole = role;
+      state.authModalMode = mode;
+      updateAuthModalUI();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function switchAuthRole(role) {
+      state.authModalRole = role;
+      updateAuthModalUI();
+      lucide.createIcons();
+    }
+
+    function switchAuthMode(mode) {
+      state.authModalMode = mode;
+      updateAuthModalUI();
+    }
+
+    function updateAuthModalUI() {
+      const isVisitor = state.authModalRole === 'visitor';
+      const isRegister = state.authModalMode === 'register';
+
+      const tabVisitor = document.getElementById('tab-role-visitor');
+      const tabEntrepreneur = document.getElementById('tab-role-entrepreneur');
+
+      if (isVisitor) {
+        tabVisitor.className = 'py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-mahaweli-700 text-mahaweli-800 bg-white transition cursor-pointer';
+        tabEntrepreneur.className = 'py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-transparent text-stone-500 hover:text-stone-800 transition cursor-pointer';
+        document.getElementById('auth-heading').textContent = isRegister ? 'Register as Visitor / Buyer' : 'Visitor / Buyer Login';
+        document.getElementById('auth-subheading').textContent = 'Save favorite Mahaweli products, track inquiries & download supplier contacts';
+        document.getElementById('reg-name-label').textContent = 'Your Full Name *';
+      } else {
+        tabEntrepreneur.className = 'py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-terracotta-600 text-terracotta-700 bg-white transition cursor-pointer';
+        tabVisitor.className = 'py-4 px-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-transparent text-stone-500 hover:text-stone-800 transition cursor-pointer';
+        document.getElementById('auth-heading').textContent = isRegister ? 'Register Mahaweli SME / Farm' : 'Entrepreneur / SME Login';
+        document.getElementById('auth-subheading').textContent = 'Manage your business portfolio, list products/services & reply to buyers';
+        document.getElementById('reg-name-label').textContent = 'Proprietor / Farmer Full Name *';
+      }
+
+      // Login vs Register toggle buttons
+      const loginTab = document.getElementById('auth-mode-login');
+      const regTab = document.getElementById('auth-mode-register');
+      if (isRegister) {
+        regTab.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-sm transition cursor-pointer';
+        loginTab.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-stone-600 transition cursor-pointer';
+        document.getElementById('register-extra-fields').classList.remove('hidden');
+        document.getElementById('reg-entrepreneur-fields').classList.toggle('hidden', isVisitor);
+        document.getElementById('auth-submit-btn').textContent = isVisitor ? 'Create Visitor Account' : 'Launch My SME Portfolio';
+      } else {
+        loginTab.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-sm transition cursor-pointer';
+        regTab.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-stone-600 transition cursor-pointer';
+        document.getElementById('register-extra-fields').classList.add('hidden');
+        document.getElementById('auth-submit-btn').textContent = isVisitor ? 'Sign In as Visitor' : 'Sign In to Entrepreneur Dashboard';
+      }
+
+      // 1-Click Demo Button
+      const demoBox = document.getElementById('demo-login-container');
+      if (isVisitor) {
+        demoBox.innerHTML = `
+          <button type="button" onclick="demoLogin('visitor')" class="w-full py-2.5 px-4 rounded-xl bg-mahaweli-50 hover:bg-mahaweli-100 border border-mahaweli-200 text-mahaweli-900 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4 text-mahaweli-700"></i>
+            <span>1-Click Demo Login: Visitor Buyer (Kasun Perera)</span>
+          </button>
+        `;
+      } else {
+        demoBox.innerHTML = `
+          <button type="button" onclick="demoLogin('entrepreneur')" class="w-full py-2.5 px-4 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 text-terracotta-800 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="store" class="w-4 h-4 text-terracotta-600"></i>
+            <span>1-Click Demo Login: Dumbara Agro (Moragahakanda SME)</span>
+          </button>
+        `;
+      }
+    }
+
+    function demoLogin(role) {
+      if (role === 'visitor') {
+        state.currentUser = {
+          role: 'visitor',
+          id: 'vis-demo',
+          name: 'Kasun Perera',
+          email: 'kasun.buyer@colomboexport.lk'
+        };
+        showToast('Logged in as Visitor Buyer (Kasun Perera)');
+      } else {
+        const ent = state.entrepreneurs[0];
+        state.currentUser = {
+          role: 'entrepreneur',
+          id: 'user-ent-1',
+          name: ent.ownerName,
+          email: ent.email,
+          entrepreneurId: ent.id
+        };
+        showToast(`Logged in to SME Portal: ${ent.businessName}`);
+      }
+      saveState();
+      closeModal('auth-modal');
+      updateHeaderAuthUI();
+      switchView('dashboard');
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const role = state.authModalRole;
+      const mode = state.authModalMode;
+
+      if (role === 'visitor') {
+        const name = mode === 'register' ? document.getElementById('auth-name').value.trim() : email.split('@')[0];
+        state.currentUser = {
+          role: 'visitor',
+          id: 'vis-' + Date.now(),
+          name: name || 'Marketplace Visitor',
+          email
+        };
+        showToast(`Welcome, ${state.currentUser.name}!`);
+      } else {
+        if (mode === 'register') {
+          const ownerName = document.getElementById('auth-name').value.trim() || 'Mahaweli Entrepreneur';
+          const businessName = document.getElementById('auth-business-name').value.trim() || 'Mahaweli Valley Enterprises';
+          const system = document.getElementById('auth-system').value;
+          const phone = document.getElementById('auth-phone').value.trim() || '+94 77 000 0000';
+
+          const newEntId = 'ent-' + Date.now();
+          const newEnt = {
+            id: newEntId,
+            businessName,
+            ownerName,
+            email,
+            phone,
+            whatsapp: phone.replace(/\D/g, ''),
+            system,
+            town: system + ' Zone',
+            address: `${system} Economic Zone, Sri Lanka`,
+            website: 'www.mahawelimarket.lk',
+            tagline: `Authentic products and services from ${system}.`,
+            bio: `${businessName} is a registered Mahaweli SME operating in ${system}, dedicated to delivering high-quality local goods directly to customers.`,
+            certifications: ['Mahaweli Registered SME'],
+            capacity: 'Contact for bulk capacity',
+            exportReady: false,
+            bannerGradient: 'from-mahaweli-900 via-mahaweli-700 to-emerald-600',
+            avatarColor: 'bg-mahaweli-800',
+            verified: true
+          };
+          state.entrepreneurs.unshift(newEnt);
+          state.currentUser = {
+            role: 'entrepreneur',
+            id: 'u-' + Date.now(),
+            name: ownerName,
+            email,
+            entrepreneurId: newEntId
+          };
+          showToast(`Portfolio created for ${businessName}!`);
+        } else {
+          // Match existing entrepreneur by email or default to first
+          const matchedEnt = state.entrepreneurs.find(e => e.email.toLowerCase() === email.toLowerCase()) || state.entrepreneurs[0];
+          state.currentUser = {
+            role: 'entrepreneur',
+            id: 'u-' + Date.now(),
+            name: matchedEnt.ownerName,
+            email: matchedEnt.email,
+            entrepreneurId: matchedEnt.id
+          };
+          showToast(`Welcome back, ${matchedEnt.businessName}!`);
+        }
+      }
+
+      saveState();
+      closeModal('auth-modal');
+      updateHeaderAuthUI();
+      filterMarketplace();
+      renderFeaturedEntrepreneursStrip();
+      switchView('dashboard');
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveState();
+      updateHeaderAuthUI();
+      switchView('marketplace');
+      filterMarketplace();
+      showToast('You have been signed out', 'info');
+    }
+
+    function updateHeaderAuthUI() {
+      const headerArea = document.getElementById('auth-header-area');
+      const navDashBtn = document.getElementById('nav-dashboard-btn');
+      const mobileDashBtn = document.getElementById('mobile-dashboard-btn');
+
+      if (!state.currentUser) {
+        navDashBtn.classList.add('hidden');
+        navDashBtn.classList.remove('inline-flex');
+        mobileDashBtn.classList.add('hidden');
+        headerArea.innerHTML = `
+          <button onclick="openAuthModal('visitor', 'login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition cursor-pointer">
+            <i data-lucide="user-check" class="w-4 h-4 text-mahaweli-700"></i>
+            <span>Visitor Login</span>
+          </button>
+          <button onclick="openAuthModal('entrepreneur', 'login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-mahaweli-800 hover:bg-mahaweli-900 shadow-sm transition cursor-pointer">
+            <i data-lucide="store" class="w-4 h-4 text-terracotta-400"></i>
+            <span>Entrepreneur Portal</span>
+          </button>
+        `;
+      } else {
+        const isEnt = state.currentUser.role === 'entrepreneur';
+        navDashBtn.classList.remove('hidden');
+        navDashBtn.classList.add('inline-flex');
+        mobileDashBtn.classList.remove('hidden');
+        document.getElementById('nav-dashboard-label').textContent = isEnt ? 'SME Studio' : 'Buyer Hub';
+
+        headerArea.innerHTML = `
+          <button onclick="switchView('dashboard')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl ${isEnt ? 'bg-terracotta-50 border-terracotta-200 text-terracotta-900' : 'bg-mahaweli-50 border-mahaweli-200 text-mahaweli-900'} border text-xs font-bold cursor-pointer">
+            <span class="w-2 h-2 rounded-full ${isEnt ? 'bg-terracotta-500' : 'bg-mahaweli-600'}"></span>
+            <span class="max-w-[110px] truncate">${state.currentUser.name}</span>
+            <span class="hidden sm:inline px-1.5 py-0.5 rounded bg-white text-[10px] uppercase tracking-wider">${isEnt ? 'SME' : 'Visitor'}</span>
+          </button>
+          <button onclick="logoutUser()" title="Sign Out" class="p-2 rounded-xl text-stone-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // 9. ROLE-SPECIFIC DASHBOARDS (Entrepreneur SME Studio vs Visitor Buyer Hub)
+    function renderDashboard() {
+      const container = document.getElementById('dashboard-content');
+      if (!state.currentUser) {
+        container.innerHTML = `<div class="text-center py-16"><p class="text-stone-600">Please sign in to access your portal.</p></div>`;
+        return;
+      }
+
+      if (state.currentUser.role === 'entrepreneur') {
+        renderEntrepreneurDashboard(container);
+      } else {
+        renderVisitorDashboard(container);
+      }
+      lucide.createIcons();
+    }
+
+    function renderEntrepreneurDashboard(container) {
+      const ent = state.entrepreneurs.find(e => e.id === state.currentUser.entrepreneurId) || state.entrepreneurs[0];
+      const myProducts = state.products.filter(p => p.entrepreneurId === ent.id);
+      const myInquiries = state.inquiries.filter(i => i.entrepreneurId === ent.id);
+
+      container.innerHTML = `
+        <!-- Top Banner -->
+        <div class="bg-mahaweli-900 text-white rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-500/20 border border-terracotta-400/40 text-terracotta-300 text-xs font-bold mb-2">
+              <i data-lucide="store" class="w-3.5 h-3.5"></i> Entrepreneur SME Management Portal
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold">${ent.businessName}</h1>
+            <p class="text-sm text-mahaweli-200 mt-1">${ent.system} • Proprietor: ${ent.ownerName}</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="openPortfolioModal('${ent.id}')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              <span>Preview Public Portfolio</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Left Column (5 cols): Edit Portfolio & Contact Details -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+              <h2 class="font-display text-lg font-bold text-stone-900 flex items-center gap-2 mb-4">
+                <i data-lucide="edit-3" class="w-5 h-5 text-mahaweli-700"></i>
+                <span>Edit Portfolio & Contact Details</span>
+              </h2>
+              <form onsubmit="updateEntrepreneurProfile(event, '${ent.id}')" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Business / Farm Name</label>
+                  <input type="text" id="edit-ent-bname" value="${ent.businessName}" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Mahaweli System</label>
+                    <select id="edit-ent-system" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                      ${['System H', 'System C', 'System B', 'System G', 'Moragahakanda', 'Victoria', 'Huruluwewa'].map(sys =>
+                        `<option value="${sys}" ${ent.system === sys ? 'selected' : ''}>${sys}</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Town / Zone</label>
+                    <input type="text" id="edit-ent-town" value="${ent.town}" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Phone / WhatsApp</label>
+                    <input type="text" id="edit-ent-phone" value="${ent.phone}" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Contact Email</label>
+                    <input type="email" id="edit-ent-email" value="${ent.email}" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Factory / Farm Address</label>
+                  <input type="text" id="edit-ent-address" value="${ent.address}" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Enterprise Story & Capabilities</label>
+                  <textarea id="edit-ent-bio" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">${ent.bio}</textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-mahaweli-800 hover:bg-mahaweli-900 text-white text-xs font-bold transition cursor-pointer">
+                  Save Portfolio Changes
+                </button>
+              </form>
+            </div>
+
+            <!-- Incoming Buyer Inquiries -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display text-lg font-bold text-stone-900 flex items-center gap-2">
+                  <i data-lucide="inbox" class="w-5 h-5 text-terracotta-600"></i>
+                  <span>Visitor Inquiries (${myInquiries.length})</span>
+                </h2>
+              </div>
+              <div class="space-y-3">
+                ${myInquiries.length === 0 ? '<p class="text-xs text-stone-500">No inquiries received yet.</p>' : myInquiries.map(inq => `
+                  <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-mahaweli-800">${inq.productTitle}</span>
+                      <span class="text-[10px] text-stone-400">${inq.date}</span>
+                    </div>
+                    <p class="text-xs text-stone-700 leading-relaxed">"${inq.message}"</p>
+                    <div class="pt-1 text-[11px] font-semibold text-stone-600 flex flex-wrap gap-3">
+                      <span>From: ${inq.senderName}</span>
+                      <span>Tel: ${inq.senderPhone}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (7 cols): Add Product/Service & Manage Catalog -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- Add New Product Form -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+              <h2 class="font-display text-lg font-bold text-stone-900 flex items-center gap-2 mb-4">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-mahaweli-700"></i>
+                <span>Publish New Product or Service to Marketplace</span>
+              </h2>
+              <form onsubmit="addNewProduct(event, '${ent.id}')" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Product / Service Title *</label>
+                    <input type="text" id="new-prod-title" required placeholder="e.g. Organic Dehydrated Pineapple Rings" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Category *</label>
+                    <select id="new-prod-category" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                      <option value="Fresh Produce & Grains">Fresh Produce & Grains</option>
+                      <option value="Spices & Herbal">Spices & Herbal</option>
+                      <option value="Value-Added Foods">Value-Added Foods</option>
+                      <option value="Handloom & Crafts">Handloom & Crafts</option>
+                      <option value="Eco-Tourism & Services">Eco-Tourism & Services</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Price in LKR (Rs.) *</label>
+                    <input type="number" id="new-prod-price" required min="50" placeholder="1250" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Unit / Minimum Order (MOQ) *</label>
+                    <input type="text" id="new-prod-unit" required placeholder="e.g. 500g Pack (MOQ: 10 Packs)" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Product Image URL (Optional)</label>
+                  <input type="url" id="new-prod-image" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Description & Specifications *</label>
+                  <textarea id="new-prod-desc" rows="2" required placeholder="Describe harvest quality, packaging, and delivery availability..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Publish Listing Now</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Current Listings Table -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+              <h2 class="font-display text-lg font-bold text-stone-900 mb-4">My Active Marketplace Listings (${myProducts.length})</h2>
+              <div class="space-y-3">
+                ${myProducts.map(p => `
+                  <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-stone-200 bg-stone-50/60">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${p.image}" onerror="this.src='https://placehold.co/100x100/065f46/fff?text=Item'" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+                      <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-stone-900 truncate">${p.title}</h4>
+                        <p class="text-xs text-stone-500">${p.category} • ${formatPrice(p.priceLKR)} (${p.unit})</p>
+                      </div>
+                    </div>
+                    <button onclick="deleteProduct('${p.id}')" class="p-2 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" title="Remove Listing">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEntrepreneurProfile(event, entId) {
+      event.preventDefault();
+      const ent = state.entrepreneurs.find(e => e.id === entId);
+      if (!ent) return;
+
+      ent.businessName = document.getElementById('edit-ent-bname').value.trim();
+      ent.system = document.getElementById('edit-ent-system').value;
+      ent.town = document.getElementById('edit-ent-town').value.trim();
+      ent.phone = document.getElementById('edit-ent-phone').value.trim();
+      ent.email = document.getElementById('edit-ent-email').value.trim();
+      ent.address = document.getElementById('edit-ent-address').value.trim();
+      ent.bio = document.getElementById('edit-ent-bio').value.trim();
+
+      saveState();
+      filterMarketplace();
+      renderFeaturedEntrepreneursStrip();
+      renderDashboard();
+      showToast('Business portfolio & contact details updated!');
+    }
+
+    function addNewProduct(event, entId) {
+      event.preventDefault();
+      const ent = state.entrepreneurs.find(e => e.id === entId);
+      const imageInput = document.getElementById('new-prod-image').value.trim();
+
+      const newProd = {
+        id: 'prod-' + Date.now(),
+        entrepreneurId: ent.id,
+        title: document.getElementById('new-prod-title').value.trim(),
+        category: document.getElementById('new-prod-category').value,
+        system: ent.system,
+        priceLKR: Number(document.getElementById('new-prod-price').value),
+        unit: document.getElementById('new-prod-unit').value.trim(),
+        image: imageInput || 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80',
+        description: document.getElementById('new-prod-desc').value.trim(),
+        featured: true
+      };
+
+      state.products.unshift(newProd);
+      saveState();
+      filterMarketplace();
+      renderDashboard();
+      showToast('New product published live to Mahaweli Marketplace!');
+    }
+
+    function deleteProduct(prodId) {
+      state.products = state.products.filter(p => p.id !== prodId);
+      saveState();
+      filterMarketplace();
+      renderDashboard();
+      showToast('Listing removed from marketplace', 'info');
+    }
+
+    function renderVisitorDashboard(container) {
+      const savedProducts = state.products.filter(p => state.savedProductIds.includes(p.id));
+      const mySentInquiries = state.inquiries.filter(
+        i => i.senderEmail.toLowerCase() === state.currentUser.email.toLowerCase() || i.senderName.includes(state.currentUser.name)
+      );
+
+      container.innerHTML = `
+        <div class="bg-stone-900 text-white rounded-3xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mahaweli-700/40 border border-mahaweli-500/40 text-mahaweli-200 text-xs font-bold mb-2">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Visitor & Buyer Account
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold">Welcome, ${state.currentUser.name}</h1>
+            <p class="text-sm text-stone-400 mt-1">${state.currentUser.email}</p>
+          </div>
+          <button onclick="switchView('marketplace')" class="px-5 py-2.5 rounded-xl bg-mahaweli-700 hover:bg-mahaweli-600 text-white text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer self-start sm:self-auto">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Explore Marketplace</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Saved Products & Direct Manufacturer Contacts -->
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-display text-xl font-bold text-stone-900">Bookmarked Products & Manufacturer Contacts (${savedProducts.length})</h2>
+            ${savedProducts.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-stone-200 p-8 text-center">
+                <p class="text-sm text-stone-500">You haven't bookmarked any products yet. Click the bookmark icon on any product card to save supplier contacts here.</p>
+              </div>
+            ` : savedProducts.map(prod => {
+              const ent = state.entrepreneurs.find(e => e.id === prod.entrepreneurId);
+              return `
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                  <div class="flex items-center gap-3.5">
+                    <img src="${prod.image}" onerror="this.src='https://placehold.co/100x100/065f46/fff?text=Item'" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+                    <div>
+                      <span class="text-[11px] font-bold text-mahaweli-700">${prod.system} • ${ent.businessName}</span>
+                      <h3 class="font-display font-bold text-stone-900 text-sm">${prod.title}</h3>
+                      <p class="text-xs text-stone-600 mt-0.5">Direct Tel: <strong>${ent.phone}</strong> • ${ent.email}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 self-end sm:self-center">
+                    <button onclick="openContactModal('${ent.id}', '${prod.title.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-mahaweli-800 text-white text-xs font-bold hover:bg-mahaweli-900 cursor-pointer">
+                      Inquire
+                    </button>
+                    <button onclick="toggleSaveProduct('${prod.id}'); renderDashboard()" class="p-2 rounded-xl bg-stone-100 text-stone-600 hover:text-red-600 cursor-pointer" title="Remove">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Sent Inquiries History -->
+          <div class="lg:col-span-5 space-y-4">
+            <h2 class="font-display text-xl font-bold text-stone-900">My Sent Inquiries (${mySentInquiries.length})</h2>
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3 shadow-sm">
+              ${mySentInquiries.length === 0 ? `
+                <p class="text-xs text-stone-500">No inquiries sent during this session yet. Click "Contact Seller" on any product to message a Mahaweli manufacturer.</p>
+              ` : mySentInquiries.map(inq => {
+                const ent = state.entrepreneurs.find(e => e.id === inq.entrepreneurId);
+                return `
+                  <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-stone-900">To: ${ent ? ent.businessName : 'Manufacturer'}</span>
+                      <span class="px-2 py-0.5 rounded bg-mahaweli-100 text-mahaweli-800 text-[10px] font-bold">Sent</span>
+                    </div>
+                    <p class="text-xs font-semibold text-mahaweli-700">${inq.productTitle}</p>
+                    <p class="text-xs text-stone-600">"${inq.message}"</p>
+                    <span class="block text-[10px] text-stone-400 pt-1">${inq.date}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 10. INITIALIZE APP ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAuthUI();
+      filterMarketplace();
+      renderFeaturedEntrepreneursStrip();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
